@@ -75,6 +75,13 @@ const userSlice = createSlice({
         // dispaly logout modal
         toggleLogoutModal: (state, action) => {
             state.isLogoutModalOpen = action.payload;
+<<<<<<< HEAD
+=======
+        },
+        // set login status
+        setLogin: (state, action) => {
+            state.isLoggedIn = action.payload;
+>>>>>>> master
         }
     },
     extraReducers: (builder) => {
@@ -101,10 +108,18 @@ const userSlice = createSlice({
             .addCase(loginUser.fulfilled, (state, action) => { 
                 state.loading = false;
                 state.user = action.payload;
+<<<<<<< HEAD
+=======
+                state.isLoggedIn = true;
+>>>>>>> master
             })
             .addCase(loginUser.rejected, (state, action) => { 
                 state.user = null;
                 state.error = action.payload;
+<<<<<<< HEAD
+=======
+                state.isLoggedIn = false;
+>>>>>>> master
             })
 
             // update user
@@ -141,7 +156,11 @@ const userSlice = createSlice({
 
 
 // extract and export action creater by name
+<<<<<<< HEAD
 export const {toggleLogoutModal } = userSlice.actions;
+=======
+export const {toggleLogoutModal, setLogin } = userSlice.actions;
+>>>>>>> master
 
 // export selection for state
 export const userSelector = (state) => state.user;

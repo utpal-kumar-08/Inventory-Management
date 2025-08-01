@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch } from "react-redux";
@@ -6,15 +7,38 @@ import { loginUser } from '../../redux/userSlices/userSlice';
 
 
 
+=======
+import { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import { loginUser } from '../../redux/userSlices/userSlice';
+
+>>>>>>> master
 const Login = () => {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
+<<<<<<< HEAD
+=======
+    const { isLoggedIn, user } = useSelector((state) => state.user);
+>>>>>>> master
 
     const [email, setEmail] = useState('admin@gmail.com');
     const [password, setPassword] = useState('admin@123');
 
+<<<<<<< HEAD
     const submitFormHandler = (e) => {
+=======
+    // Redirect if already logged in
+    useEffect(() => {
+        if (isLoggedIn && user) {
+            navigate('/inventory-management/admin');
+        }
+    }, [isLoggedIn, user, navigate]);
+
+    const submitFormHandler = async (e) => {
+>>>>>>> master
         e.preventDefault();
 
         // mandatory field validation
@@ -23,8 +47,17 @@ const Login = () => {
         };
 
         try {
+<<<<<<< HEAD
             dispatch(loginUser({ email, password }));
             navigate('/inventory-management/admin');
+=======
+            const result = await dispatch(loginUser({ email, password }));
+            
+            // Check if login was successful (no error in result)
+            if (!result.error) {
+                navigate('/inventory-management/admin');
+            }
+>>>>>>> master
         } catch (error) {
             toast.error(error.message)
             console.log(error);

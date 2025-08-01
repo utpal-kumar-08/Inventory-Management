@@ -22,6 +22,21 @@ const userSchema = mongoose.Schema(
             maxLength: [16, "Password length should be less than 16 character"]
         },
 
+<<<<<<< HEAD
+=======
+        role: {
+            type: String,
+            enum: ['admin', 'manager', 'staff', 'user'],
+            default: 'user'
+        },
+
+        status: {
+            type: String,
+            enum: ['active', 'inactive'],
+            default: 'active'
+        },
+
+>>>>>>> master
         photo: {
             type: String,
             default: "https://i.ibb.co/4pDNDk1/avatar.png"

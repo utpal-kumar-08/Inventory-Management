@@ -21,7 +21,11 @@ import processEnvVar from "../utils/processEnvVariable.js";
  */
 const registerNewUser = async (req, res) => {
     try {
+<<<<<<< HEAD
         const { username, email, password } = req.body;
+=======
+        const { username, email, password, role = 'user' } = req.body;
+>>>>>>> master
 
         // validate the request body
         if (!username || !email || !password) {
@@ -39,14 +43,23 @@ const registerNewUser = async (req, res) => {
         };
 
         // create token and set token in cookies
+<<<<<<< HEAD
         const newUser = await userModel.create({ username, email, password })
+=======
+        const newUser = await userModel.create({ username, email, password, role })
+>>>>>>> master
 
         if (newUser) {
             generateToken(res, newUser._id)
             res.status(201).json({
                 _id: newUser._id,
                 email: newUser.email,
+<<<<<<< HEAD
                 username: newUser.username
+=======
+                username: newUser.username,
+                role: newUser.role
+>>>>>>> master
             })
         }
 
@@ -85,13 +98,30 @@ const loginUser = async (req, res) => {
         });
     };
 
+<<<<<<< HEAD
+=======
+    // Check if user is active
+    if (user.status === 'inactive') {
+        return res.status(403).json({
+            message: "Account is deactivated. Please contact administrator."
+        });
+    }
+
+>>>>>>> master
     // compair store password with entered password
     const isMatch = await bcrypt.compare(password, user.password);
     if (user && isMatch) {
         generateToken(res, user._id);
         res.status(200).json({
             _id: user._id,
+<<<<<<< HEAD
             email: user.email
+=======
+            email: user.email,
+            username: user.username,
+            role: user.role,
+            status: user.status
+>>>>>>> master
         });
     } else {
         res.status(400).json({
@@ -152,9 +182,28 @@ const isLoggedIn = async (req, res) => {
         };
 
         // verify token
+<<<<<<< HEAD
         const isVerified = jwt.verify(token, processEnvVar.JWT_SECRETE_KEY);
         if (isVerified) {
             return res.status(200).json(true); // OK if token is valid
+=======
+        const isVerified = jwt.verify(token, processEnvVar.JWT_SECRET);
+        if (isVerified) {
+            // Get user data including role
+            const user = await userModel.findById(isVerified.userId).select('-password');
+            if (user) {
+                return res.status(200).json({
+                    isLoggedIn: true,
+                    user: {
+                        _id: user._id,
+                        email: user.email,
+                        username: user.username,
+                        role: user.role,
+                        status: user.status
+                    }
+                });
+            }
+>>>>>>> master
         };
 
         return res.status(400).json(false); // Bad request if token is invalid
@@ -241,6 +290,7 @@ const getUserProfile = async (req, res) => {
                 _id: user._id,
                 email: user.email,
                 username: user.username,
+<<<<<<< HEAD
             });
         } else {
             res.status(404).json({ message: 'User not found' });
@@ -253,6 +303,145 @@ const getUserProfile = async (req, res) => {
 
 
 
+=======
+                role: user.role
+            });
+        } else {
+            res.status(404).json({ message: "User not found!" });
+        }
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: error.message
+        });
+    };
+};
+
+/**
+ * Get all users (Admin only).
+ * 
+ * @param {Object} req - The request object from the client.
+ * @param {Object} res - The response object to send the response to the client.
+ * @returns {Object} - Returns a JSON response with all users (excluding passwords).
+ * @throws {Error} - Returns a JSON response with an error message and a status code if an error occurs.
+ * @desc    Retrieves all users from the database for admin management.
+ * @route   GET /api/v1/user/all
+ * @access  Private (Admin only)
+ */
+const getAllUsers = async (req, res) => {
+    try {
+        const users = await userModel.find({}).select('-password');
+        res.status(200).json(users);
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+/**
+ * Update user status (Admin only).
+ * 
+ * @param {Object} req - The request object from the client.
+ * @param {Object} req.params - The URL parameters.
+ * @param {string} req.params.id - The ID of the user to update.
+ * @param {Object} req.body - The body of the request containing the new status.
+ * @param {string} req.body.status - The new status ('active' or 'inactive').
+ * @param {Object} res - The response object to send the response to the client.
+ * @returns {Object} - Returns a JSON response with the updated user data.
+ * @throws {Error} - Returns a JSON response with an error message and a status code if an error occurs.
+ * @desc    Updates the status of a user (active/inactive) by admin.
+ * @route   PUT /api/v1/user/:id/status
+ * @access  Private (Admin only)
+ */
+const updateUserStatus = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+
+        if (!['active', 'inactive'].includes(status)) {
+            return res.status(400).json({
+                message: "Status must be either 'active' or 'inactive'"
+            });
+        }
+
+        const user = await userModel.findById(id);
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // Prevent admin from deactivating themselves
+        if (user.role === 'admin' && status === 'inactive') {
+            return res.status(400).json({
+                message: "Cannot deactivate admin account"
+            });
+        }
+
+        user.status = status;
+        const updatedUser = await user.save();
+
+        res.status(200).json({
+            _id: updatedUser._id,
+            username: updatedUser.username,
+            email: updatedUser.email,
+            role: updatedUser.role,
+            status: updatedUser.status
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+/**
+ * Delete user (Admin only).
+ * 
+ * @param {Object} req - The request object from the client.
+ * @param {Object} req.params - The URL parameters.
+ * @param {string} req.params.id - The ID of the user to delete.
+ * @param {Object} res - The response object to send the response to the client.
+ * @returns {Object} - Returns a JSON response with a success message.
+ * @throws {Error} - Returns a JSON response with an error message and a status code if an error occurs.
+ * @desc    Deletes a user from the database by admin.
+ * @route   DELETE /api/v1/user/:id
+ * @access  Private (Admin only)
+ */
+const deleteUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const user = await userModel.findById(id);
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // Prevent admin from deleting themselves
+        if (user.role === 'admin') {
+            return res.status(400).json({
+                message: "Cannot delete admin account"
+            });
+        }
+
+        await userModel.findByIdAndDelete(id);
+
+        res.status(200).json({
+            message: "User deleted successfully"
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+>>>>>>> master
 
 export {
     registerNewUser,
@@ -261,5 +450,11 @@ export {
     isLoggedIn,
     updateUserProfile,
     getUserProfile,
+<<<<<<< HEAD
     
+=======
+    getAllUsers,
+    updateUserStatus,
+    deleteUser
+>>>>>>> master
 };
